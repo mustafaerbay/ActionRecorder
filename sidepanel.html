@@ -42,8 +42,7 @@
           </div>
         </div>
         <button id="secondary" hidden></button>
-        <button id="toggle" class="primary">● Start recording</button>
-        <button id="saveTop" class="save" hidden title="Save this recording as a flow (Saved flows tab)">💾 Save</button>
+        <button id="toggle" class="rec">● Start recording</button>
       </div>
     </header>
 
@@ -54,8 +53,8 @@
 
     <div id="editBar" class="editbar" hidden>
       <span>✎ Editing saved flow <b id="editName"></b> — change (✎), move (↑ ↓) or remove (×) steps; ⤵ on a step inserts new steps
-        after it, ▶ Continue adds them at the end. Nothing is saved until you press <b>Update flow</b>.</span>
-      <button type="button" id="stopEdit" title="Keep these steps as a normal recording, not linked to the saved flow">Stop editing</button>
+        after it, ▶ Continue adds them at the end. Nothing is saved until you press <b>Update flow</b> (below);
+        <b>Cancel editing</b> throws your changes away.</span>
     </div>
 
     <section id="ifForm" class="checkform" hidden></section>
@@ -174,14 +173,25 @@
       <p id="empty" class="empty">Press <b>Start recording</b>, then use the page as usual.<br>Clicks, typing, selections, key presses and page changes show up here.</p>
     </main>
 
-    <footer>
-      <div class="actions">
-        <button id="saveFlow" disabled title="Keep this recording in Saved flows so you can replay it">Save</button>
-        <button id="saveNew" hidden title="Save these steps as a new flow and leave the original unchanged">Save as new</button>
-        <button id="copyMd" disabled title="Copy Markdown to clipboard">Copy</button>
-        <button id="exportMd" disabled>Export .md</button>
-        <button id="exportJson" disabled>.json</button>
-        <button id="clear" disabled title="Delete this recording">Clear</button>
+    <!-- Everything you do with the finished steps, grouped by what it does: keep it, take it out, throw it away. -->
+    <footer class="actionbar">
+      <div class="agroups">
+        <div class="agroup" role="group" aria-label="Flow">
+          <span class="glabel">Flow</span>
+          <button id="saveFlow" class="save" disabled title="Keep this recording in Saved flows so you can replay it">💾 Save</button>
+          <button id="saveNew" hidden title="Save these steps as a new flow and leave the original unchanged">Save as new</button>
+          <button id="cancelEdit" hidden title="Leave the editor without saving: your changes are thrown away, the saved flow stays as it is">✕ Cancel editing</button>
+          <button id="stopEdit" hidden title="Keep these steps as a normal recording that is no longer linked to the saved flow">Unlink from flow</button>
+        </div>
+        <div class="agroup" role="group" aria-label="Export">
+          <span class="glabel">Export</span>
+          <button id="copyMd" disabled title="Copy the Markdown (agent prompt) to the clipboard">Copy</button>
+          <button id="exportMd" disabled title="Download the Markdown (agent prompt)">.md</button>
+          <button id="exportJson" disabled title="Download the raw data (can be imported again)">.json</button>
+        </div>
+        <div class="agroup aend" role="group" aria-label="Delete">
+          <button id="clear" class="danger" disabled title="Delete this recording">Clear</button>
+        </div>
       </div>
       <span class="footinfo"><span id="count">0 steps</span> · <span class="version"></span> · <span class="credit"></span></span>
     </footer>
@@ -317,15 +327,15 @@
         <span id="rDot" class="dot on"></span>
         <span id="rTitle" class="rtitle">Replaying</span>
       </div>
-      <button id="rStop">■ Stop</button>
+      <button id="rStop" class="danger">■ Stop</button>
     </header>
     <div id="rBar" class="rbar">
       <span id="rMsg"></span>
       <div class="actions">
         <button id="rData" hidden>Download extracted data</button>
         <button id="rReport" hidden title="Report of this run: every step with its result, checks, loop items, variables">Download run report</button>
-        <button id="rApprove" class="primary" hidden>✓ Approve</button>
-        <button id="rReject" hidden>✗ Reject</button>
+        <button id="rApprove" class="save" hidden>✓ Approve</button>
+        <button id="rReject" class="danger" hidden>✗ Reject</button>
         <span id="rInputBox" class="crow" hidden><input id="rInput" type="text" size="16"><button id="rInputOk" class="primary">OK</button><button id="rInputCancel">Cancel</button></span>
         <button id="rStep" class="primary" hidden title="Run the next step, then pause again">Step ▸</button>
         <button id="rResume" hidden title="Run until the next breakpoint (●) or the end">Continue ⏩</button>

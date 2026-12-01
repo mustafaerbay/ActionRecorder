@@ -190,14 +190,11 @@ function render() {
     fcBox.replaceChildren(el('summary', '', `${warns ? '⚠' : 'ℹ'} Flow check — ${warns ? plural(warns, 'warning') : ''}${warns && findings.length - warns ? ', ' : ''}${findings.length - warns ? plural(findings.length - warns, 'hint') : ''}`), checkList(findings, true));
     fcBox.open = open;
   }
-  if (!$('saveFlow').dataset.flash) $('saveFlow').textContent = editing ? 'Update flow' : 'Save';
-  // The same Save next to ▶ Continue, where it is easy to find after ■ Stop.
-  $('saveTop').hidden = !has || recording;
-  $('saveTop').disabled = busy;
-  if (!$('saveFlow').dataset.flash) $('saveTop').textContent = editing ? '💾 Update flow' : '💾 Save';
-  $('saveTop').title = editing ? 'Save the changes as a new version of this flow' : 'Save this recording as a flow (Saved flows tab)';
-  $('saveFlow').classList.toggle('primary', editing);
+  if (!$('saveFlow').dataset.flash) $('saveFlow').textContent = editing ? '💾 Update flow' : '💾 Save';
+  $('saveFlow').title = editing ? 'Save the changes as a new version of this flow' : 'Keep this recording in Saved flows so you can replay it';
   $('saveNew').hidden = !editing;
+  $('cancelEdit').hidden = $('stopEdit').hidden = !editing;
+  $('cancelEdit').disabled = $('stopEdit').disabled = recording;
   $('saveNew').disabled = !has || recording;
   $('clear').disabled = !has || recording;
   $('empty').hidden = has;
@@ -1261,6 +1258,14 @@ function editorFor(s) {
 }
 
 $('stopEdit').addEventListener('click', () => send({ type: 'stopEditing' }));
+// ✕ Cancel editing: leave the editor without saving. The saved flow stays as it is.
+$('cancelEdit').addEventListener('click', async () => {
+  const orig = flows.find((f) => f.id === state.editingFlowId);
+  if (orig && editChanged(orig) && !confirm(`Cancel editing "${state.editingFlowName || orig.name}"?\n\nYour changes are thrown away. The saved flow stays as it is.`)) return;
+  editingStepId = null;
+  await send({ type: 'clear' });
+  show('flows');
+});
 
 // ---------------------------------------------------------------- variables (flow defaults)
 // True while the user is typing in a text field inside `box` (buttons and checkboxes don't count).
@@ -1749,22 +1754,22 @@ async function saveAsNew() {
   show('flows');
 }
 
+// True when the steps / variables in the editor differ from the saved flow.
+const editChanged = (orig) => JSON.stringify(orig.steps) !== JSON.stringify(state.steps) ||
+  JSON.stringify(stripSecrets(orig.vars)) !== JSON.stringify(stripSecrets(state.vars));
+
 function flashSave(text) {
   const b = $('saveFlow');
   b.dataset.flash = '1';
   b.textContent = text;
-  $('saveTop').textContent = text;
   setTimeout(() => { delete b.dataset.flash; render(); }, 1800);
 }
 
-$('saveTop').addEventListener('click', () => $('saveFlow').click());
 $('saveFlow').addEventListener('click', async () => {
   const orig = state.editingFlowId && flows.find((f) => f.id === state.editingFlowId);
   if (!orig) return saveAsNew();
   // Update the saved flow: a new version (keeps its name and settings).
-  const same = JSON.stringify(orig.steps) === JSON.stringify(state.steps) &&
-    JSON.stringify(stripSecrets(orig.vars)) === JSON.stringify(stripSecrets(state.vars));
-  if (same) return flashSave('No changes');
+  if (!editChanged(orig)) return flashSave('No changes');
   const note = prompt(`Saving as version v${flowVersion(orig) + 1}. What changed? (optional)`, '');
   if (note == null) return;
   await saveFlows(flows.map((f) => (f.id === orig.id
@@ -2134,7 +2139,9 @@ function flowCard(f, all, grouped = false) {
     });
     grp.value = f.group && all.some((g) => g.name === f.group) ? f.group : '';
     grp.addEventListener('change', () => setFlowGroup(f, grp.value));
-    acts.append(play, dbg, edit, hist, md, js, ren, dsc, aft, grp, del);
+    // Buttons grouped by what they do: run it · change it · take it out · where it lives · remove it.
+    const group = (...nodes) => { const g = el('span', 'agroup'); g.append(...nodes); return g; };
+    acts.append(group(play, dbg), group(edit, ren, dsc, aft, hist), group(md, js), group(grp), group(del));
     li.append(acts);
     if (openAfter.has(f.id)) li.append(afterEditor(f));
     if (openHistory.has(f.id) && (f.history || []).length) li.append(historyList(f));

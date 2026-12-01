@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.11.0 — 2026-12-01 (minor)
+- Added: **✕ Cancel editing** while you edit a saved flow. It leaves the editor without saving: your changes are
+  thrown away (it asks first when something changed) and the saved flow stays as it is.
+- Changed: the buttons of the Recording tab are grouped by what they do. The top keeps only the recording controls
+  (**+ Add ▾**, **● New / ❚❚ Pause**, **● Start / ■ Stop / ▶ Continue**). The bar at the bottom has **Flow**
+  (💾 Save or 💾 Update flow, Save as new, ✕ Cancel editing, Unlink from flow), **Export** (Copy, .md, .json) and
+  **Clear** on the right. 💾 Save is now only in the bottom bar, and **Stop editing** is now called **Unlink from flow**.
+- Changed: on a saved flow the buttons are grouped too: ▶ Replay and 🐞 Debug · Edit, Rename, Description, After the
+  run, History · .md and .json · the group menu · Delete.
+- Changed: button colors now follow one rule. **Red** = recording (Start, Stop, Continue). **Blue** = the main action
+  of a row or form (▶ Replay, ▶ Run, Apply, Add step, Step ▸ …). **Green** = save and approve (💾 Save, ✓ Approve).
+  **Red text** = deletes or stops something (Clear, Delete, ✗ Reject, ■ Stop of a replay).
+- No new permissions.
+
 ## 5.10.1 — 2026-12-01 (patch)
 - Changed: while debugging a flow, the **Step ▸**, **Continue ⏩** and **Skip** buttons are on their own line below the
   "Paused before step…" text, instead of next to it.

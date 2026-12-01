@@ -17,6 +17,13 @@
   --nav: #1a73e8;
   --note: #6b4fbb;
   --paused: #e8a200;
+  /* Button roles (white text on each): record = red, main action = blue, save / approve = green. */
+  --rec: #d93025;
+  --primary: #1a73e8;
+  --primary-hover: #1765cc;
+  --ok: #188038;
+  --ok-hover: #146c2e;
+  --danger: #c5221f;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,6 +38,9 @@
     --nav: #8ab4f8;
     --note: #b6a3f0;
     --paused: #f3c56b;
+    --primary: #2f6fde;
+    --primary-hover: #3f7ce6;
+    --danger: #f28b82;
   }
 }
 
@@ -63,7 +73,12 @@ button {
 }
 button:hover:not(:disabled) { border-color: var(--muted); }
 button:disabled { opacity: .45; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+/* Roles: .rec = record (red) · .primary = the main action of a row or form (blue) · .save = save / approve (green)
+   · .danger = deletes or stops something (red text) · no class = everything else. */
+button.rec { background: var(--rec); border-color: var(--rec); color: #fff; font-weight: 600; }
+button.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+button.danger { color: var(--danger); }
 
 .note { display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .note input {
@@ -128,7 +143,7 @@ footer {
 }
 .tab.active { color: var(--text); border-bottom-color: var(--accent); }
 .badge { display: inline-block; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--surface); font-size: 11px; text-align: center; }
-button.danger:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+button.danger:hover:not(:disabled) { border-color: var(--danger); }
 
 /* ---------- saved flows ---------- */
 .toolbar {
@@ -318,8 +333,8 @@ li.gempty { color: var(--muted); font-size: 11px; border-left: 4px solid transpa
 .rchain[hidden] { display: none; }
 
 /* 💾 Save next to ▶ Continue */
-button.save { background: #188038; border-color: #188038; color: #fff; font-weight: 600; }
-button.save:hover:not(:disabled) { background: #146c2e; border-color: #146c2e; }
+button.save { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
+button.save:hover:not(:disabled) { background: var(--ok-hover); border-color: var(--ok-hover); }
 button.save[hidden] { display: none; }
 
 /* ⑂ conditions */
@@ -439,3 +454,13 @@ input[type=checkbox], input[type=radio] { margin: 0; }
   /* Step buttons (✎ ⤵ ↑ ↓ ×) go on two rows instead of pushing past the edge. */
   .meta .stepbtns { flex-wrap: wrap; justify-content: flex-end; max-width: 72px; }
 }
+
+/* ---------- action bar (bottom of the Recording tab) and button groups ---------- */
+/* Buttons that belong together sit 4 px apart; groups are 16 px apart, so each group reads as one unit. */
+.actionbar { flex-direction: column; align-items: stretch; }
+.agroups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.agroup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.agroup.aend { margin-left: auto; }
+.glabel { color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+.flow .actions { gap: 4px 12px; }
+.agroup:empty { display: none; }

@@ -33,7 +33,8 @@ Do not change or remove the `key` field in `manifest.json` — that would change
 2. Each action appears live with its active-time offset; pauses ≥ 1.5 s show as yellow **wait** rows, page loads show their load time.
 3. Optional: type a note for the agent while recording (e.g. "wait until the pipeline turns green").
 4. **❚❚ Pause / ▶ Resume** — skip a part you don't want recorded (e.g. checking another tab). Nothing is captured while paused, and paused time never becomes a "wait" step.
-5. Click **■ Stop**, then **Export .md** (agent prompt), **.json** (raw data) or **Copy**.
+5. Click **■ Stop**. The bar at the bottom groups what you can do next: **Flow** (💾 Save), **Export** — **Copy** or **.md**
+   (agent prompt), **.json** (raw data) — and **Clear**.
 6. **▶ Continue** (after Stop) keeps adding steps to the same recording. If you are on a different page, a "Continue on <url>" step is added so the agent knows where the flow resumes. **● New** discards it and starts fresh.
 7. Paste the Markdown into the agent prompt.
 
@@ -142,6 +143,9 @@ In **Saved flows** press **Edit** — the flow opens in the Recording tab:
   after the marker, press Stop when it pauses there, then Edit → ⤵ → ▶ Record here.
 - **Update flow** saves a new **version** (v2, v3 …) with an optional "What changed?" note; **Save as new** keeps the original
   and saves a copy.
+- **✕ Cancel editing** leaves the editor without saving: your changes are thrown away (it asks first) and the saved flow
+  stays as it is. **Unlink from flow** keeps the steps as a normal recording that is no longer linked to the saved flow.
+  All four buttons are in the bottom bar, group **Flow**.
 - Each flow shows its version and last-updated date; **History** lists earlier versions — **Restore** one (it becomes the newest
   version, nothing is lost) or export it as .json.
 To change *which element* a step clicks, remove the step and record it again with ▶ Continue.
@@ -194,7 +198,7 @@ environment and variables (secrets as ••••), every step with ✓ / ✗ /
 Item results / extracted data are also available as .csv. Results are kept until you press Close or start another run.
 
 ## Save & replay
-1. After **■ Stop**, press **💾 Save** (next to ▶ Continue, or at the bottom) and give the flow a name. It appears in the **Saved flows** tab.
+1. After **■ Stop**, press **💾 Save** (bottom bar, group **Flow**) and give the flow a name. It appears in the **Saved flows** tab.
 2. Press **▶ Replay**. The flow's start page opens in a new tab and the steps run one by one; the panel shows ✓ / ✗ per step.
    - Before each step the replay waits until the element is there and ready: visible, enabled, not covered by a loading
      overlay, and the page has finished loading (no requests in flight). Up to 15 s by default — set
