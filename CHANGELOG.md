@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.9.5 — 2026-12-01 (patch)
+- Changed: the side panel uses one consistent spacing scale, so rows, buttons, chips and forms line up and groups
+  read more clearly. The tabs, the toolbar and the step list now start on the same left edge.
+- Changed: small buttons are easier to hit. The step buttons (✎ ⤵ ↑ ↓ ×), the ⚠ hints chip and the section headers
+  (Variables of this flow, Flow check) are now at least 24 px tall.
+- Fixed: on a narrow panel (320–420 px) the tabs no longer wrap into two broken rows or push the panel sideways.
+  They stay on one row that you can scroll, with a fade on the right. The step buttons move to two rows instead of
+  going past the edge.
+- No new permissions.
+
 ## 5.9.4 — 2026-11-24 (patch)
 - Changed: the README on GitHub now opens with four posters made from the real side panel — **Record once, replay
   with new values**, **Clicks → an AI prompt**, **Your UI test, already written** and **Group, share, import** — and a
