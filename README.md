@@ -65,6 +65,13 @@ closes it; while a click is being picked the button reads **✕ Cancel click**.)
 ## Variables, environments and approvals
 - **Variables:** write `{{NAME}}` in a step value (✎), or use **→ Make variable** on a recorded value. The flow's defaults are
   in the *Variables of this flow* box. Inside loops `{{item}}` is the current item's name.
+  - **In every step at once:** when the same value is also used in other steps, **→ Make variable** asks whether to
+    replace it in all steps (OK) or only in this one (Cancel). It looks in typed / selected values, addresses, notes,
+    checks, conditions and 🌐 request fields; password steps are never changed. Only whole values match (`25` is not
+    replaced inside `1250`).
+  - **Values with spaces in addresses:** the URL-encoded form is replaced too (`John%20Smith`, and `John+Smith` after
+    the `?`), and on replay a space in the value is written as `%20` in the address. If the value has characters such
+    as `&`, `/` or `?`, encoded addresses stay as recorded (the message tells you how many).
 - **Environments:** *Saved flows → Environments* — shared sets like DEV / TEST / PROD (e.g. `BASE_URL`, `USERNAME`).
 - **Running:** ▶ Replay / 🐞 Debug opens a short form: pick the environment, review or change the values for this run.
 - **⑂ If / Else if / Else blocks** are rows in the step list, with the steps of each case indented below them:

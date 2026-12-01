@@ -304,6 +304,8 @@ class Replayer {
     }));
     const r = { ...step };
     for (const k of ['value', 'url', 'key', 'text', 'result']) if (typeof r[k] === 'string') r[k] = sub(r[k]);
+    // A variable's value goes into an address as it is; a space in it is written the way addresses need it.
+    if (typeof r.url === 'string' && r.url !== step.url) r.url = r.url.replace(/ /g, '%20');
     if (r.check) r.check = { ...r.check, keywords: r.check.keywords.map(sub) };
     return r;
   }
@@ -993,6 +995,7 @@ class Replayer {
     const subJson = (t) => String(t ?? '').replace(VAR_RE, (_, n) => JSON.stringify(this.varValue(n)).slice(1, -1));
     const method = (step.method || 'GET').toUpperCase();
     let url = sub(step.url).trim();
+    if (url !== String(step.url ?? '').trim()) url = url.replace(/ /g, '%20'); // spaces from variable values
     if (!/^https?:\/\//i.test(url)) url = webUrl(url, step.url);
     const headers = {};
     for (const h of step.headers || []) if (h && h.name) headers[h.name.trim()] = sub(h.value);

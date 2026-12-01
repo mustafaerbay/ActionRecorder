@@ -115,6 +115,74 @@ function usedVars(steps) {
   return [...names].filter((n) => !BUILTIN_VARS.includes(n) && !asked.has(n));
 }
 
+// ---- "→ Make variable" in every step: put {{name}} wherever the recorded value is used.
+// Returns { patches: [{ id, patch }], count, skippedEncoded }. Password steps are never touched, and only whole
+// values match ("25" is not replaced inside "1250"; text that is already a {{variable}} stays).
+// In addresses the URL-encoded form is replaced too ("John%20Smith", and "John+Smith" after the ?). That is only
+// done when the value needs no encoding except for spaces and non-English letters, because the replay puts the
+// value into the address as it is (a raw & or / would change the address) — those are counted in skippedEncoded.
+// opts.origin: the value is the site part of a URL (https://host); it only matches in front of / ? # or the end.
+const URL_STEP_TYPES = ['navigate', 'urlchange', 'tab', 'http'];
+function replaceValueWithVar(steps, value, name, opts = {}) {
+  const out = { patches: [], count: 0, skippedEncoded: 0 };
+  if (typeof value !== 'string' || !value.trim() || !name) return out;
+  const ph = `{{${name}}}`;
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const W = '[\\p{L}\\p{N}_]';
+  const plain = opts.origin ? new RegExp(`(?<!${W})${esc(value)}(?=[/?#]|$)`, 'gu') : new RegExp(`(?<!${W})${esc(value)}(?!${W})`, 'gu');
+  let enc = null;
+  try { enc = encodeURIComponent(value); } catch (_) { /* not encodable */ }
+  const encRe = enc && enc !== value ? new RegExp(`(?<![\\p{L}\\p{N}_%])${esc(enc)}(?!${W})`, 'giu') : null;
+  const plus = enc && /%20/.test(enc) ? enc.replace(/%20/g, '+') : null;
+  const plusRe = plus ? new RegExp(`(?<![\\p{L}\\p{N}_%])${esc(plus)}(?!${W})`, 'giu') : null;
+  const rawSafe = /^(?:[A-Za-z0-9\-_.!~*'() ]|[^\x00-\x7F])*$/.test(value); // only spaces / letters get encoded
+  const swap = (text, re) => text.replace(re, () => { out.count++; return ph; });
+  const rep = (str, isUrl) => {
+    let inQuery = false;
+    // Odd parts are {{variables}} that are already there: leave them alone.
+    return str.split(/(\{\{\s*[A-Za-z_][\w.-]*\s*\}\})/).map((part, k) => {
+      if (k % 2) return part;
+      let t = swap(part, plain);
+      if (isUrl && encRe) {
+        if (rawSafe) t = swap(t, encRe);
+        else out.skippedEncoded += (t.match(encRe) || []).length;
+      }
+      if (isUrl && plusRe && rawSafe) {
+        const q = inQuery ? 0 : t.indexOf('?');
+        if (q >= 0) t = t.slice(0, q) + swap(t.slice(q), plusRe);
+      }
+      if (part.includes('?')) inQuery = true;
+      return t;
+    }).join('');
+  };
+  for (const s of steps || []) {
+    if (s.sensitive) continue;
+    const patch = {};
+    const str = (v) => (typeof v === 'string' ? rep(v) : v);
+    for (const k of ['value', 'text', 'result', 'body']) {
+      if (typeof s[k] === 'string') { const v = rep(s[k]); if (v !== s[k]) patch[k] = v; }
+    }
+    if (URL_STEP_TYPES.includes(s.type) && typeof s.url === 'string') { const u = rep(s.url, true); if (u !== s.url) patch.url = u; }
+    if (s.check && Array.isArray(s.check.keywords)) {
+      const kw = s.check.keywords.map((k) => str(k));
+      if (kw.some((k, i) => k !== s.check.keywords[i])) patch.check = { ...s.check, keywords: kw };
+    }
+    for (const k of ['when', 'cond']) {
+      if (s[k] && typeof s[k].value === 'string') { const v = rep(s[k].value); if (v !== s[k].value) patch[k] = { ...s[k], value: v }; }
+    }
+    if (Array.isArray(s.conds)) {
+      const cs = s.conds.map((c) => (c && typeof c.value === 'string' ? { ...c, value: rep(c.value) } : c));
+      if (cs.some((c, i) => c && c.value !== s.conds[i].value)) patch.conds = cs;
+    }
+    if (Array.isArray(s.headers)) {
+      const hs = s.headers.map((h) => (h && typeof h.value === 'string' ? { ...h, value: rep(h.value) } : h));
+      if (hs.some((h, i) => h && h.value !== s.headers[i].value)) patch.headers = hs;
+    }
+    if (Object.keys(patch).length) out.patches.push({ id: s.id, patch });
+  }
+  return out;
+}
+
 // ---- secrets: a variable typed into a password field is a secret, whatever its flag says
 function passwordVars(steps) {
   const out = new Set();
@@ -799,4 +867,4 @@ function toMarkdown(state) {
   return out.join('\n');
 }
 
-if (typeof module !== 'undefined') module.exports = { testTitle, testConds, AFTER_VARS, AFTER_WHEN, afterVars, flowCheck, passwordVars, secureVars, convertWhens, IF_MARKERS, isIfMarker, ifDepths, condText, httpStatusOk, responseValue, isWhen, whenSource, WHEN_SOURCES, WHEN_SOURCE_OPS, evalWhen, whenText, WHEN_OPS, WHEN_NEGATE, flowOffsets, usedVars, VAR_RE, checkResultText, checkCondition, mdTable, toMarkdown, describeStep, waitBefore, pausedBefore, fmtDur, fmtOffset, WAIT_MS };
+if (typeof module !== 'undefined') module.exports = { replaceValueWithVar, testTitle, testConds, AFTER_VARS, AFTER_WHEN, afterVars, flowCheck, passwordVars, secureVars, convertWhens, IF_MARKERS, isIfMarker, ifDepths, condText, httpStatusOk, responseValue, isWhen, whenSource, WHEN_SOURCES, WHEN_SOURCE_OPS, evalWhen, whenText, WHEN_OPS, WHEN_NEGATE, flowOffsets, usedVars, VAR_RE, checkResultText, checkCondition, mdTable, toMarkdown, describeStep, waitBefore, pausedBefore, fmtDur, fmtOffset, WAIT_MS };

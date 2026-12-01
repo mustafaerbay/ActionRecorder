@@ -379,6 +379,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return { steps: s.steps };
       }).then(() => sendResponse({ ok: true }));
       return true;
+    case 'updateSteps':
+      // Several steps at once (→ Make variable in every step): [{ id, patch }]
+      mutate((s) => {
+        let changed = false;
+        for (const p of msg.patches || []) {
+          const st = s.steps.find((x) => x.id === p.id);
+          if (st && p.patch) { Object.assign(st, p.patch); changed = true; }
+        }
+        return changed ? { steps: s.steps } : null;
+      }).then(() => sendResponse({ ok: true }));
+      return true;
     case 'setLoop':
       mutate(() => ({ activeLoop: msg.loop || null })).then(() => sendResponse({ ok: true }));
       return true;

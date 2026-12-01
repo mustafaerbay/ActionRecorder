@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.10.0 — 2026-12-01 (minor)
+- Added: **→ Make variable** (✎ on a step) can now replace the value in **all steps at once**. If the same value is
+  used in other steps, it asks: **OK** = replace it with `{{NAME}}` everywhere, **Cancel** = only this step. It looks in
+  typed / selected values, addresses, notes, checks, conditions and 🌐 request fields. Password steps are never
+  changed, and only whole values match (`25` is not replaced inside `1250`).
+- Added: for a value with spaces, the URL-encoded form in addresses is replaced too (`John%20Smith`, and `John+Smith`
+  after the `?`). On replay, a space in a variable's value is written as `%20` in the address.
+- Changed: if the value has characters such as `&`, `/` or `?`, addresses with the encoded value stay as recorded,
+  and the question tells you how many.
+- No new permissions.
+
 ## 5.9.5 — 2026-12-01 (patch)
 - Changed: the side panel uses one consistent spacing scale, so rows, buttons, chips and forms line up and groups
   read more clearly. The tabs, the toolbar and the step list now start on the same left edge.

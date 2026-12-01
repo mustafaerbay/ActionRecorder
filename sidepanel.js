@@ -1233,11 +1233,21 @@ function editorFor(s) {
       }
       const vars = (state.vars || []).filter((v) => v.name !== n);
       vars.push(makeVar.secret ? { name: n, value: '', secret: true } : { name: n, value, secret: false });
+      // The same value in other steps: offer to put the variable there too (never for passwords).
+      let others = [];
+      if (!makeVar.secret) {
+        const found = replaceValueWithVar(state.steps.filter((x) => x.id !== s.id), value, n, { origin: !!makeVar.url });
+        if (found.count) {
+          const skipped = found.skippedEncoded ? `\n\n${plural(found.skippedEncoded, 'address')} with the URL-encoded value will stay as recorded, because the value has characters like & / ? that cannot be put into an address as they are.` : '';
+          if (confirm(`"${value}" is also used in ${plural(found.patches.length, 'other step')} (${plural(found.count, 'place')}).\n\nReplace it with {{${n}}} in all steps?\nOK = all steps · Cancel = only this step${skipped}`)) others = found.patches;
+        }
+      }
       try {
         const patch = read(); // apply right away (re-rendering would otherwise lose the change)
         editingStepId = null;
         await send({ type: 'setVars', vars });
         await send({ type: 'updateStep', id: s.id, patch });
+        if (others.length) await send({ type: 'updateSteps', patches: others });
         $('varsBox').open = true;
       } catch (err) {
         msg.textContent = err.message;
