@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.10.1 — 2026-12-01 (patch)
+- Changed: while debugging a flow, the **Step ▸**, **Continue ⏩** and **Skip** buttons are on their own line below the
+  "Paused before step…" text, instead of next to it.
+- No new permissions.
+
 ## 5.10.0 — 2026-12-01 (minor)
 - Added: **→ Make variable** (✎ on a step) can now replace the value in **all steps at once**. If the same value is
   used in other steps, it asks: **OK** = replace it with `{{NAME}}` everywhere, **Cancel** = only this step. It looks in

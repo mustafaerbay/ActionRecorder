@@ -236,6 +236,8 @@ li.step.loopmark .verb { color: var(--nav); }
 .rhint { padding: 4px 12px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); }
 .rhint[hidden] { display: none; }
 .rbar.paused { background: rgba(26,115,232,.10); }
+/* Debug pause: the "Paused before step…" text gets its own line, the buttons (Step, Continue, Skip) go below it. */
+.rbar.paused #rMsg { flex-basis: 100%; }
 li.step.r-paused { background: rgba(26,115,232,.10); box-shadow: inset 3px 0 0 var(--nav); }
 li.step.r-paused .num { color: var(--nav); }
 .debugmode li.step .num { cursor: pointer; border-radius: 50%; }
